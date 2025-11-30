@@ -1,0 +1,49 @@
+"use client";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  LayoutDashboard,
+  BookOpenCheck,
+  NotebookPen,
+  CalendarDays,
+  Wrench,
+} from "lucide-react";
+
+type SideItems = {
+  id: number;
+  Title: string;
+  icons: ReactNode;
+};
+
+const SideBarMenues: SideItems[] = [
+  { id: 1, Title: "Dashboard", icons: <LayoutDashboard /> },
+  { id: 2, Title: "Task", icons: <BookOpenCheck /> },
+  { id: 3, Title: "Notes", icons: <NotebookPen /> },
+  { id: 4, Title: "Events", icons: <CalendarDays /> },
+  { id: 5, Title: "Settings", icons: <Wrench /> },
+];
+
+export default function SideBar() {
+  const [activeTab, setActiveTab] = useState(0);
+
+  return (
+    <div className="w-64  bg-[#DBDBDB] p-3 rounded-4xl m-2 ">
+      <h1 className="text-left text-xl p-3 font-semibold">
+        Freelancer <span className="bg-amber-600 p-1 rounded-[5px]">Hub</span>
+      </h1>
+      <ul className="text-center flex flex-col gap-8 mt-8">
+        {SideBarMenues.map((item) => (
+          <li
+            key={item.id}
+            onMouseEnter={() => setActiveTab(item.id)}
+            className={`text-[0.9rem] p-3  font-semibold flex gap-5 hover:bg-[#daf279] hover:rounded-2xl ${
+              activeTab === item.id ? "bg-[#daf279] rounded-2xl " : ""
+            }`}
+          >
+            <span>{item.icons}</span>
+            {item.Title}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

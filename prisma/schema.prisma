@@ -1,0 +1,62 @@
+generator client {
+
+provider = "prisma-client-js"
+
+}
+
+
+datasource db{
+
+provider = "mysql"
+url = env("DATABASE_URL")
+
+}
+
+model User {
+
+id    String @id @default(cuid())
+name  String?
+email String @unique
+image String
+createdAt DateTime @default(now())
+tasks Task[]
+notes Note[]
+events Event[]
+
+}
+
+
+model Task {
+
+id String @id @default(cuid())
+title String
+description String
+status String
+dueDate DateTime?
+userId String
+user User @relation(fields:[userId], references:[id])
+createdAt DateTime @default(now())
+}
+
+
+model Note {
+
+id String @id @default(cuid())
+content String
+userId String
+user User @relation(fields:[userId], references:[id])
+createdAt DateTime @default(now())
+
+}
+
+model Event {
+
+  id String @id @default(cuid())
+  title     String
+  date      DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+
+}
