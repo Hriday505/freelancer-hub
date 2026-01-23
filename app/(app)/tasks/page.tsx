@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
+import { signOut } from "next-auth/react";
+
 import api from "@/lib/axios";
 import {
   Search,
@@ -29,10 +31,8 @@ type Task = {
   dueDate: string;
   createdAt: string;
   status: "new" | "progress" | "pending" | "done";
-  isEditing?: boolean; // optional because it's only used on the frontend
+  isEditing?: boolean;
 };
-{
-}
 
 export default function Taskpage() {
   /*for add task formm*/
@@ -193,9 +193,9 @@ export default function Taskpage() {
   }
 
   return (
-    <div className="w-full relative">
+    <div className="w-full relative ">
       {/* top filter and search features*/}
-      <div className="flex p-4  justify-between relative">
+      <div className="flex p-4  justify-between relative ">
         {/*searh option start*/}
         <div className="w-96 h-11 bg-[#DBDBDB] rounded-3xl flex justify-between">
           <input
@@ -218,6 +218,7 @@ export default function Taskpage() {
             <Plus />
             <span className="text-[14px]">Add Task</span>
           </button>
+
           <Select
             value={filter}
             onValueChange={(value: Statuses | "all") => setFilter(value)}
@@ -347,9 +348,12 @@ export default function Taskpage() {
         </div>
       )}
 
-      <ul className=" w-full flex m-2  ">
+      <ul className=" w-full grid grid-cols-3 m-2 overflow-y-scroll h-[70vh] ">
         {sortedTasks.map((task) => (
-          <li key={task.id} className="bg-[#f2f2f2] m-2 p-4 rounded-2xl w-96">
+          <li
+            key={task.id}
+            className="bg-[#f2f2f2] m-2 p-4 rounded-2xl w-96 h-54 "
+          >
             {task.isEditing ? (
               <div>
                 <input

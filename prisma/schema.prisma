@@ -18,6 +18,7 @@ id    String @id @default(cuid())
 name  String?
 email String @unique
 image String
+passwordHash String?  // ✅ add this (optional first)
 createdAt DateTime @default(now())
 tasks Task[]
 notes Note[]

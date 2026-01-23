@@ -1,7 +1,6 @@
 "use client";
-import { Bell } from "lucide-react";
-import { User } from "lucide-react";
-import { useState } from "react";
+import { User, LogOut, Bell } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 
 const MenueTab = [
   { id: 1, name: "About" },
@@ -11,11 +10,16 @@ const MenueTab = [
 ];
 
 export default function AppHeader() {
+  const { data: session, status } = useSession();
+
+  const UserName =
+  session?.user?.name || (status === "loading" ? "Loading..." : "Guest");
+
   return (
     <div className="flex  m-2 flex-row  w-full bg-[#161a1c] h-11 p-8 justify-between rounded-4xl">
       <div className="base-64">
         <h1 className="text-white text-xl font-sans leading-1">
-          Welcome Back John 👋
+          Welcome Back {UserName} 👋
         </h1>
       </div>
       <div className="base-128 ">
@@ -38,6 +42,11 @@ export default function AppHeader() {
         </div>
         <div>
           <User className="text-white -mt-2 hover:text-8xl  hover:bg-amber-300 hover:rounded-4xl hover:text-black hover:p-1" />
+        </div>
+        <div>
+          <button onClick={() => signOut({ callbackUrl: "/login" })}>
+            <LogOut className="text-white -mt-2 hover:text-8xl  hover:bg-amber-300 hover:rounded-4xl hover:text-black hover:p-1" />
+          </button>
         </div>
       </div>
     </div>

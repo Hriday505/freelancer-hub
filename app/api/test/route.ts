@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth";
+import { AuthOptions } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
@@ -24,42 +26,52 @@ const updateTaskSchema = z.object({
 
 /*Get call to show data in DB*/
 export async function GET(req: Request) {
+  // 1) Read session from cookie (server-side)
+  const session = await getServerSession(AuthOptions);
+
+  /*route protection*/
+  // 1) Read session from cookie (server-side)
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  // 3) Extract userId from session (NOT from client)
+  const userId = (session.user as any).id;
+
+  // 4) Read filters from URL
   try {
     const url = new URL(req.url);
-    //for searching
     const search = url.searchParams.get("search")?.trim() || "";
-    //for status
     const status = url.searchParams.get("status") || "all";
-    //for sorting
     const sortBy = url.searchParams.get("sortBy");
 
-    //logic for sorting by date asc or desc
     const order: any = {};
     if (sortBy === "dueDateAsc") order.dueDate = "asc";
     if (sortBy === "dueDateDesc") order.dueDate = "desc";
     if (sortBy === "createdAtAsc") order.createdAt = "asc";
     if (sortBy === "createdAtDesc") order.createdAt = "desc";
 
-    const where: any = {};
+    const where: any = { userId };
 
-    // Only filter title if search is not empty
     if (search.trim() !== "") {
-      where.title = search;
+      where.title = { contains: search };
     }
 
-    // Only filter status if it's not 'all'
     if (status !== "all") {
       where.status = status;
     }
-    // console.log({ search, where });
 
+    // 4) Read filters from URL
     const tasks = await prisma.task.findMany({ where, orderBy: order });
     return NextResponse.json({ success: true, tasks });
   } catch (err: unknown) {
     console.error(err);
     return NextResponse.json(
       { success: false, err: "Server error", details: err },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -67,27 +79,53 @@ export async function GET(req: Request) {
 /*Delete call to show data in DB*/
 
 export async function DELETE(req: Request) {
+  const session = await getServerSession(AuthOptions);
+
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
-    const { id } = await req.json();
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, err: "ID is required" },
+        { status: 400 },
+      );
+    }
 
     const deleteTask = await prisma.task.delete({
-      where: { id },
+      where: { id, userId: session.user.id },
     });
 
     return NextResponse.json(
       { success: true, message: deleteTask },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, err: "Invalid request", details: err },
-      { status: 404 }
+      { status: 404 },
     );
   }
 }
 
 /*Post call to show store in DB*/
 export async function POST(req: Request) {
+  const session = await getServerSession(AuthOptions);
+
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
     const json = await req.json();
     const data = createTaskSchema.parse(json);
@@ -96,10 +134,9 @@ export async function POST(req: Request) {
       data: {
         title: data.title,
         description: data.description || "",
-        userId: "cmgpn49k00000vdks3x3xwvjl",
-        status: data.status, // default value
+        userId: session.user.id,
+        status: data.status,
         dueDate: data.dueDate ? new Date(data.dueDate) : null,
-        // createdAt: data.createdAt ? new Date(data.createdAt) : null,
       },
     });
 
@@ -107,7 +144,7 @@ export async function POST(req: Request) {
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, err: "Invalid request", details: err },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }
@@ -115,21 +152,29 @@ export async function POST(req: Request) {
 /*Post call to show store in DB*/
 
 export async function PATCH(req: Request) {
+  const session = await getServerSession(AuthOptions);
+
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
     const json = await req.json();
     const data = updateTaskSchema.parse(json);
     const { id, title, description, status } = data;
 
-    // Update validation
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Task ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const task = await prisma.task.update({
-      where: { id },
+      where: { id, userId: session.user.id },
       data: {
         title: title,
         description: description,
@@ -141,7 +186,7 @@ export async function PATCH(req: Request) {
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, err: "Invalid request", details: err },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }
