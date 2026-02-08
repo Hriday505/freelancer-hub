@@ -22,7 +22,7 @@ passwordHash String?  // ✅ add this (optional first)
 createdAt DateTime @default(now())
 tasks Task[]
 notes Note[]
-events Event[]
+
 
 }
 
@@ -37,27 +37,26 @@ dueDate DateTime?
 userId String
 user User @relation(fields:[userId], references:[id])
 createdAt DateTime @default(now())
+@@index([userId])
+@@index([userId, status])
+@@index([userId,dueDate])
 }
 
 
 model Note {
 
 id String @id @default(cuid())
+title String? // optional
 content String
+isPinned Boolean @default(false)
+tags String? //optional
 userId String
 user User @relation(fields:[userId], references:[id])
 createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt //auto updated at edit
+@@index([userId])
+@@index([userId,isPinned])
+@@index([userId,updatedAt])
 
 }
 
-model Event {
-
-  id String @id @default(cuid())
-  title     String
-  date      DateTime
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-
-
-}

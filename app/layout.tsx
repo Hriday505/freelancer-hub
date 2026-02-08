@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  
   title: "Freelance Hub",
   description: "Task management for freelancers",
+
 };
 
 export default function RootLayout({
