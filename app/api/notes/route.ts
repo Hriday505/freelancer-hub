@@ -19,32 +19,42 @@ async function RequiredUserId() {
   {
     /* if session has no user*/
   }
+
   if (!session?.user) {
     return {
       ok: false as const,
-      res: NextResponse.json({ success: "false", message: "unauthorize" }),
+      res: NextResponse.json(
+        { success: false, message: "unauthorize" },
+        { status: 401 },
+      ),
     };
   }
 
   {
     /*if session has userid */
   }
-  const UserId = ((session.user as any).id as string) || undefined;
+  const userId = ((session.user as any).id as string) || undefined;
 
   {
     /*if session has no userid */
   }
-  if (!UserId) {
+
+  if (!userId) {
     return {
       ok: false as const,
-      res: NextResponse.json({
-        sucess: "false",
-        message: "session is missing",
-      }),
+      res: NextResponse.json(
+        {
+          success: false,
+          message: "session is missing",
+        },
+        { status: 401 },
+      ),
     };
   }
 
-  return NextResponse.json({ res: true, UserId });
+  // return NextResponse.json({ res: true, UserId });
+
+  return { ok: true as const, userId };
 }
 
 /**
@@ -56,7 +66,7 @@ export async function POST(req: Request) {
 
   if (!auth.ok) return auth.res;
 
-  const { UserId } = auth;
+  const { userId } = auth;
 
   try {
     //2 parse json body
@@ -80,7 +90,7 @@ export async function POST(req: Request) {
     // 4) Create note. userId ALWAYS comes from session (not client).
     const note = await prisma.note.create({
       data: {
-        UserId,
+        userId,
         title: data.title ?? null,
         content: data.content,
         isPinned: data.isPinned ?? false,
@@ -101,7 +111,7 @@ export async function POST(req: Request) {
 }
 
 /**
- * GET /api/notes?search=&pinned=&tag=&sort=
+ *   GET /api/notes?search=&pinned=&tag=&sort=
  */
 
 export async function GET(req: Request) {
@@ -112,7 +122,7 @@ export async function GET(req: Request) {
   if (!auth.ok) return auth.res;
 
   //take user is
-  const { UserId } = auth;
+  const { userId } = auth;
 
   try {
     // store parsed exaxt query params
@@ -122,7 +132,7 @@ export async function GET(req: Request) {
     const parsed = ListNotesQuerySchema.safeParse({
       search: searchParams.get("search") ?? undefined,
       tag: (searchParams.get("tag") as any) ?? undefined,
-      pinnd: searchParams.get("pinned") ?? undefined,
+      pinned: searchParams.get("pinned") ?? undefined,
       sort: (searchParams.get("sort") as any) ?? undefined,
     });
 
@@ -138,7 +148,7 @@ export async function GET(req: Request) {
     const { search, tag, pinned = "all", sort = "updated_desc" } = parsed.data;
 
     const where: any = {
-      UserId, //user can se only his notes//
+      userId, //user can se only his notes//
     };
 
     // find pinned all notes
@@ -150,15 +160,15 @@ export async function GET(req: Request) {
     if (tag && tag.trim()) {
       where.tags = {
         contains: tag.trim(),
-        mode: "insensitive",
+        // mode: "insensitive",
       };
     }
 
     //help search by title or conetent of thae noted
     if (search && search.trim()) {
       where.OR = [
-        { title: { contains: search.trim(), mode: "insensitive" } },
-        { content: { contains: search.trim(), mode: "insensitive" } },
+        { title: { contains: search.trim() } },
+        { content: { contains: search.trim() } },
       ];
     }
 
@@ -178,7 +188,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ success: true, notes });
   } catch (err: any) {
     console.log(err);
-
     // return erro if there is a server error
     return NextResponse.json(
       { success: false, message: "serve error" },
@@ -197,16 +206,15 @@ export async function PATCH(req: Request) {
 
   if (!auth.ok) return auth.res;
 
-  const { UserId } = auth;
+  const { userId } = auth;
 
   try {
     const json = await req.json();
     const data = UpdateNotesSchema.parse(json);
 
     // ownership check
-
     const exists = await prisma.note.findFirst({
-      where: { id: data.id, UserId },
+      where: { id: data.id, userId },
       select: { id: true },
     });
 
@@ -252,9 +260,9 @@ export async function PATCH(req: Request) {
 export async function DELETE(req: Request) {
   const auth = await RequiredUserId();
 
-  if (!auth) return auth.res;
+  if (!auth.ok) return auth.res;
 
-  const { UserId } = auth;
+  const { userId } = auth;
 
   try {
     const { id } = await req.json();
@@ -269,7 +277,7 @@ export async function DELETE(req: Request) {
     //ownership check //
 
     const exists = await prisma.note.findFirst({
-      where: { id, UserId },
+      where: { id, userId },
       select: { id: true },
     });
 

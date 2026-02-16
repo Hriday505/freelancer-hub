@@ -12,14 +12,26 @@ type SideItems = {
   id: number;
   Title: string;
   icons: ReactNode;
+  link: string;
 };
+import Link from "next/link";
 
 const SideBarMenues: SideItems[] = [
-  { id: 1, Title: "Dashboard", icons: <LayoutDashboard /> },
-  { id: 2, Title: "Task", icons: <BookOpenCheck /> },
-  { id: 3, Title: "Notes", icons: <NotebookPen /> },
-  { id: 4, Title: "Events", icons: <CalendarDays /> },
-  { id: 5, Title: "Settings", icons: <Wrench /> },
+  {
+    id: 1,
+    Title: "Dashboard",
+    icons: <LayoutDashboard />,
+    link: "./",
+  },
+  { id: 2, Title: "Task", icons: <BookOpenCheck />, link: "/tasks" },
+  {
+    id: 3,
+    Title: "Notes",
+    icons: <NotebookPen />,
+    link: "/notes",
+  },
+  { id: 4, Title: "Events", icons: <CalendarDays />, link: "./events" },
+  { id: 5, Title: "Settings", icons: <Wrench />, link: "./settings" },
 ];
 
 export default function SideBar() {
@@ -40,8 +52,10 @@ export default function SideBar() {
               activeTab === item.id ? "bg-[#daf279] rounded-2xl " : ""
             }`}
           >
-            <span>{item.icons}</span>
-            {item.Title}
+            <Link href={item.link} className="flex gap-5 items-center w-full">
+              <span>{item.icons}</span>
+              {item.Title}
+            </Link>
           </li>
         ))}
       </ul>

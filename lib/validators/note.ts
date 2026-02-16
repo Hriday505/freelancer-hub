@@ -33,5 +33,5 @@ export const ListNotesQuerySchema = z.object({
   search: z.string().optional(),
   tag: z.string().optional(),
   pinned: z.enum(["all", "true", "false"]).optional(),
-  sort: z.enum(["updated at", "created at"]).optional(),
+  sort: z.enum(["updated_desc", "created_desc"]).optional(),
 });
