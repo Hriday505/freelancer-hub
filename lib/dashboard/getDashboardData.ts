@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { satrtOfDay, addDays } from "./date";
 import { Taskmini, NoteMini, DashboardData } from "./types";
 import { promises } from "dns";
+import { tree } from "next/dist/build/templates/app-page";
 
 export async function getDashboardDate(userId: string): Promise<DashboardData> {
   // time Boundaries
@@ -17,7 +18,6 @@ export async function getDashboardDate(userId: string): Promise<DashboardData> {
   //* ownership condition(security):
   // every query must includer where:{userId}
   //that what prevent user frome seeing others data*//
-
   //2 run COUNT queries for stats (fats for stat cards)
 
   const [
@@ -43,6 +43,85 @@ export async function getDashboardDate(userId: string): Promise<DashboardData> {
 
     prisma.note.count({ where: { userId } }),
     prisma.note.count({ where: { userId, isPinned: true } }),
+  ]);
+
+  /*List of queries*/
+
+  const [
+    overdueList,
+    dueTodayList,
+    upcomingTaskList,
+    recentTaskList,
+    pinnedNotesList,
+    recetNotesList,
+  ] = await Promise.all([
+    prisma.task.findMany({
+      where: { userId, status: { not: "done" }, dueDate: { lt: todayStart } },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        dueDate: true,
+        createdAt: true,
+      },
+    }),
+
+    prisma.task.findMany({
+      where: { userId, dueDate: { lt: tommorrowStart } },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }],
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        dueDate: true,
+        createdAt: true,
+      },
+    }),
+
+    prisma.task.findMany({
+      where: {
+        userId,
+        status: { not: "done" },
+        dueDate: { gte: next7Start, lt: next7End },
+      },
+      orderBy: [{ dueDate: "asc" }],
+      take: 8,
+    }),
+
+    prisma.task.findMany({
+      where: { userId },
+      orderBy: { dueDate: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        dueDate: true,
+        createdAt: true,
+      },
+    }),
+
+    prisma.note.findMany({
+      where: { userId, isPinned: true },
+      orderBy: { updatedAt: "desc" },
+      take: 3,
+      select: { id: true, title: true, isPinned: true, updatedAt: true },
+    }),
+
+    prisma.note.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        isPinned: true,
+        updatedAt: true,
+      },
+    }),
   ]);
 }
 
