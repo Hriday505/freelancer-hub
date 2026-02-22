@@ -39,7 +39,7 @@ export default function SideBar() {
 
   return (
     <div className="w-64 h-[calc(100vh-1.4rem)]  bg-[#DBDBDB] p-3 rounded-4xl m-2 ">
-      <h1 className="text-left text-xl p-3 font-semibold">
+      <h1 className="text-center text-xl p-3 font-semibold">
         {/* Freelancer <span className="bg-amber-600 p-1 rounded-[5px]">Hub</span> */}
         Dashboard
       </h1>
