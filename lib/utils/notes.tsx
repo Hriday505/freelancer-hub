@@ -6,7 +6,7 @@ import { Notepinned, Notesort } from "../types/note";
 export function buildNotesUrl(params: {
   search: string;
   pinned: Notepinned;
-  sort: Notesort;
+  sort: Notesort | undefined;
   tag: string;
 }) {
   const qs = new URLSearchParams();

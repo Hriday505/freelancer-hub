@@ -20,7 +20,7 @@ export default function NotesPage() {
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState("");
   const [pinned, setPinned] = useState<Notepinned>("all");
-  const [sort, setsort] = useState<Notesort | undefined>("updated_desc");
+  const [sort, setsort] = useState<Notesort>("updated_desc");
 
   //draft (editor state) separate from list
 

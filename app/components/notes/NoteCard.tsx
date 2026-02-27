@@ -1,5 +1,7 @@
 "use client";
 import type { Note } from "@/lib/types/note";
+import { Badge } from "@/components/ui/badge";
+import { FormatDate } from "@/lib/utils/date";
 
 export function NoteCard({
   note,
@@ -21,12 +23,12 @@ export function NoteCard({
         </h2>
         <p className="text-left ml-4 mt-2">{note.content}</p>
 
-        <div className="text-left ml-4 mt-2 flex">
-          <h4 className="text-gray-700">{note.tags}</h4>
+        <div className="text-left ml-2 mt-2 flex">
+          <Badge className="ml-2">{note.tags}</Badge>
         </div>
 
         <div className="flex justify-between  p-3">
-          <div>{new Date(note.updatedAt).toLocaleString()}</div>
+          <div>{FormatDate(note.updatedAt)}</div>
           <button className="bg-black  text-xs text-white px-6 py-1 rounded-2xl">
             {note?.isPinned ? <span>Pinned</span> : <span>Unpinned</span>}
           </button>

@@ -3,8 +3,6 @@
 import prisma from "@/lib/prisma";
 import { satrtOfDay, addDays } from "./date";
 import { Taskmini, NoteMini, DashboardData } from "./types";
-import { promises } from "dns";
-import { tree } from "next/dist/build/templates/app-page";
 
 export async function getDashboardDate(userId: string): Promise<DashboardData> {
   // time Boundaries
@@ -123,6 +121,48 @@ export async function getDashboardDate(userId: string): Promise<DashboardData> {
       },
     }),
   ]);
+
+  //convere  task updated at to iso string//
+
+  const taskmini = (t: any): Taskmini => ({
+    id: t.id,
+    title: t.title,
+    status: t.status,
+    dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+    createdAt: t.createdAt,
+  });
+
+  //convere  note updated at to iso string//
+  const notesmini = (n: any): NoteMini => ({
+    id: n.id,
+    title: n.title,
+    isPinned: n.isPinned,
+    updatedAt: n.updatedAt ? n.updatedAt.toISOString() : null,
+  });
+
+  return {
+    // return dahsboard object //
+    stats: {
+      totalTasks,
+      pendingTasks,
+      overdueTasks,
+      dueTodayTasks,
+      notesCount,
+      pinnedNotesCount,
+    },
+
+    tasks: {
+      overdue: overdueList.map(taskmini),
+      dueToday: dueTodayList.map(taskmini),
+      upcoming: upcomingTaskList.map(taskmini),
+      recentTask: recentTaskList.map(taskmini),
+    },
+
+    notes: {
+      pinned: pinnedNotesList.map(notesmini),
+      recentNotes: recetNotesList.map(notesmini),
+    },
+  };
 }
 
 //3 run list queries(for section)

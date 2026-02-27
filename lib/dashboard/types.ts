@@ -13,7 +13,7 @@ export type Taskmini = {
 export type NoteMini = {
   id: string;
   title: string | null;
-  inPinned: boolean;
+  isPinned: boolean;
   updatedAt: string;
 };
 
@@ -21,7 +21,7 @@ export type DashboardData = {
   stats: {
     totalTasks: number;
     pendingTasks: number;
-    oevrdueTasks: number;
+    overdueTasks: number;
     dueTodayTasks: number;
 
     notesCount: number;
@@ -32,11 +32,11 @@ export type DashboardData = {
     overdue: Taskmini[];
     dueToday: Taskmini[];
     upcoming: Taskmini[]; // next 7 days
-    recent: Taskmini[]; // latest created
+    recentTask: Taskmini[]; // latest created
   };
 
   notes: {
     pinned: NoteMini[];
-    recent: NoteMini[];
+    recentNotes: NoteMini[];
   };
 };
