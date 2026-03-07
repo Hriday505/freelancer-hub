@@ -1,62 +1,66 @@
 generator client {
-
-provider = "prisma-client-js"
-
+  provider = "prisma-client-js"
 }
 
-
-datasource db{
-
-provider = "mysql"
-url = env("DATABASE_URL")
-
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-
-id    String @id @default(cuid())
-name  String?
-email String @unique
-image String
-passwordHash String?  // ✅ add this (optional first)
-createdAt DateTime @default(now())
-tasks Task[]
-notes Note[]
-
-
+  id           String   @id @default(cuid())
+  name         String?
+  email        String   @unique
+  image        String
+  passwordHash String? // ✅ add this (optional first)
+  createdAt    DateTime @default(now())
+  tasks        Task[]
+  notes        Note[]
+  events       Event[]
 }
-
 
 model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  status      String
+  dueDate     DateTime?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  createdAt   DateTime  @default(now())
 
-id String @id @default(cuid())
-title String
-description String
-status String
-dueDate DateTime?
-userId String
-user User @relation(fields:[userId], references:[id])
-createdAt DateTime @default(now())
-@@index([userId])
-@@index([userId, status])
-@@index([userId,dueDate])
+  @@index([userId])
+  @@index([userId, status])
+  @@index([userId, dueDate])
 }
-
 
 model Note {
+  id        String   @id @default(cuid())
+  title     String? // optional
+  content   String
+  isPinned  Boolean  @default(false)
+  tags      String? //optional
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt //auto updated at edit
 
-id String @id @default(cuid())
-title String? // optional
-content String
-isPinned Boolean @default(false)
-tags String? //optional
-userId String
-user User @relation(fields:[userId], references:[id])
-createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt //auto updated at edit
-@@index([userId])
-@@index([userId,isPinned])
-@@index([userId,updatedAt])
-
+  @@index([userId])
+  @@index([userId, isPinned])
+  @@index([userId, updatedAt])
 }
 
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime?
+  location    String?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, startTime])
+}

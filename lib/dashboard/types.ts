@@ -1,12 +1,10 @@
 //lib dashboard/ types.ts
 
-import { types } from "node:util";
-
 export type Taskmini = {
   id: string;
   title: string;
   status: string;
-  dueDate: string | null;
+  dueDate: string | null | Date;
   createdAt: string;
 };
 

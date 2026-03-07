@@ -21,7 +21,7 @@ const SideBarMenues: SideItems[] = [
     id: 1,
     Title: "Dashboard",
     icons: <LayoutDashboard />,
-    link: "./",
+    link: "/dashboard",
   },
   { id: 2, Title: "Task", icons: <BookOpenCheck />, link: "/tasks" },
   {

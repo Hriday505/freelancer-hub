@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Freelancerhub",
-  description: "Task page",
+  description: "Notes page",
 };
 import AppShell from "@/app/components/layout/AppShell";
 import Providers from "@/app/Providers";
