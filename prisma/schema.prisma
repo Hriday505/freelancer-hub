@@ -1,0 +1,397 @@
+generator client {
+
+  provider = "prisma-client"
+  output = "../generated/prisma"
+
+}
+
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobStatus {
+
+  SAVED
+  APPLIED
+  INTERVIEW
+  REJECTED
+  OFFER
+  ARCHIVED
+}
+
+enum JobSearchStatus {
+
+  ACTIVELY_LOOKING
+  CASUALLY_LOOKING
+  OPEN_TO_BETTER_OFFERS
+  NOT_LOOKING_NOW
+
+}
+
+enum Availability {
+  IMMEDIATE
+  DAYS_15
+  DAYS_30
+  DAYS_60
+  DAYS_90
+  CUSTOM
+}
+
+enum PreferredJobType {
+  FULL_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+  PART_TIME
+}
+
+enum ExperienceLevel {
+  FRESHER
+  JUNIOR
+  MID_LEVEL
+  SENIOR
+  LEAD
+  MANAGER
+}
+
+enum CareerSwitchIntent {
+  SAME_FIELD
+  SWITCHING_ROLE
+  SWITCHING_INDUSTRY
+}
+
+enum RelocationPreference {
+  YES
+  NO
+  MAYBE
+}
+
+enum VisaSponsorshipNeed {
+  YES
+  NO
+  NOT_SURE
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+  FLEXIBLE
+  UNKNOWN
+}
+
+enum MessageType {
+  RECRUITER_NOTE
+  COVER_LETTER
+  FOLLOW_UP
+  EMAIL_REPLY
+}
+
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+
+  accounts Account[]
+  sessions Session[]
+
+  profile            Profile?
+  jobPreference      JobPreference?
+  preferredLocations PreferredLocation[]
+  jobSearchBlueprint JobSearchBlueprint?
+
+  jobs     Job[]
+  messages SavedMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token]) 
+}
+
+
+
+model Profile {
+  
+  id     String @id @default(cuid())
+  userId String @unique
+
+  fullName             String?
+  phone                String?
+  professionalTitle    String?
+
+  totalExperienceYears Float?
+  currentCompany       String?
+  currentRole          String?
+
+  currentLocation      String?
+  inferredExperienceLevel ExperienceLevel?
+  portfolioUrl String?
+
+  linkedinUrl  String?
+  githubUrl    String?
+  resumeFileUrl  String?
+
+  resumeFileName String?
+  resumeText     String?
+  education Json?
+
+  primarySkills  String[] @default([])
+  tools          String[] @default([])
+  languages      String[] @default([])
+
+  domainSkills   String[] @default([])
+  certifications String[] @default([])
+  careerGoal String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JobPreference {
+
+  id     String @id @default(cuid())
+  userId String @unique
+
+  targetJobTitle String?
+  suggestedJobTitles String[]
+  targetExperienceLevel ExperienceLevel?
+
+  jobSearchStatus JobSearchStatus?
+  availability Availability?
+  customAvailabilityDays Int?
+
+  preferredWorkModes WorkMode[]
+  preferredJobTypes  PreferredJobType[]
+  careerSwitchIntent CareerSwitchIntent?
+
+  relocationPreference RelocationPreference?
+  visaSponsorshipNeed  VisaSponsorshipNeed?
+  preferredIndustries String[]
+
+
+  preferredLanguages  String[]
+  expectedSalaryText String?
+  isSalaryPrivate    Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+model PreferredLocation {
+  id     String @id @default(cuid())
+  userId String 
+
+  countryCode String?
+  countryName String?
+  stateCode String?
+
+  stateName String?
+  cityName String?
+  remoteScope String?
+
+  workMode WorkMode @default(UNKNOWN)
+  priority Int @default(1)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([countryCode])
+  @@index([cityName])
+}
+
+
+
+
+model Job {
+  id     String @id @default(cuid())
+  userId String
+
+  title       String
+  company     String?
+  location    String?
+  country     String?
+  jobUrl      String?
+  source      String?
+  description String
+
+  salaryText String?
+  workMode   WorkMode @default(UNKNOWN)
+
+  status JobStatus @default(SAVED)
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analysis JobAnalysis?
+  events   ApplicationEvent[]
+  messages SavedMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([company])
+}
+
+
+
+model JobAnalysis {
+  id    String @id @default(cuid())
+  jobId String @unique
+
+  summary        String?
+  requiredSkills String[]
+  matchedSkills  String[]
+  missingSkills  String[]
+
+  skillFitScore      Int?
+  experienceFitScore Int?
+  locationFitScore   Int?
+  overallMatchScore  Int?
+
+  recommendation String?
+  learningPlan   String?
+
+  aiModel       String?
+  aiRawResponse Json?
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ApplicationEvent {
+  id    String @id @default(cuid())
+  jobId String
+
+  status    JobStatus
+  note      String?
+  eventDate DateTime  @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@index([status])
+}
+
+model SavedMessage {
+  id     String  @id @default(cuid())
+  userId String
+  jobId  String?
+
+  type    MessageType
+  title   String?
+  content String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([jobId])
+  @@index([type])
+}
+
+
+model JobSearchBlueprint{
+
+
+  id   String     @id @default(cuid())
+
+  userId String   @unique
+
+
+  summery String?  @db.Text
+
+  readinessScore Int     @default(0)
+
+  recommendedRoles Json?
+
+  searchKeywords   Json?
+
+  avoidRoles       Json?
+
+
+  strongestSkills Json?
+
+  skillGaps       Json?
+
+
+  locationStrategy Json?
+
+  actionPlan       Json?
+
+  warnings Json?
+
+  aiModel   String?
+  
+  aiVersion String?
+
+  generatedAt DateTime @default(now())
+
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([readinessScore])
+
+   
+
+ }
+
+
