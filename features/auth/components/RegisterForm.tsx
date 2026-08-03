@@ -75,12 +75,12 @@ export default function RegisterForm() {
 
                    <>
            
-    <Card className="lg:w-full max-w-md  flex justify-center m-8 shadow-2xl   h-full  p-10  space-y-3 rounded-xl bg-white text-gray-800">
+    <div>
                  
       <CardHeader>
         <CardTitle>
-            <h2  className="text-center p-2 text-2xl font-semibold font-serif">  Create an Account</h2>
-              <p  className="text-center  text-sm text-gray-600">Please Enter Your  details to create and Account</p>
+            <h2  className="text-left p-2 text-3xl font-semibold text-[#17362d] ">  Create an Account</h2>
+              <p  className="text-left p-2  text-sm text-gray-600">Please Enter Your  details to create and Account</p>
             
             </CardTitle>
       
@@ -92,8 +92,8 @@ export default function RegisterForm() {
 
 
 
-          <div className="flex flex-col gap-6">
-                 <div className="grid gap-2">
+          <div className="flex flex-col gap-6 p-2 py-8">
+                 <div className="grid gap-2"> 
               <Label htmlFor="email" className="text-gray-600">Your Name</Label>
               <Input
                className="border-1 border-gray-400 h-10   "
@@ -159,14 +159,14 @@ export default function RegisterForm() {
                 <span>  Sign Up with LinkedIn</span>
 
         </Button>
-           <CardAction className="p-3 lg:text-lg text-center md:text:md text-[12px]">
-           Already Have Logged In ? <Link href={""}> Login</Link>
+           <CardAction className="p-3 text-[#17362d]  mx-auto lg:text-lg text-center md:text:md text-[12px]">
+          Already have an account ? <Link href={""}> <span className="text-[#11b880] ">Login</span> </Link>
         </CardAction>
       </CardFooter>
       
       </CardContent>
       </form> 
-    </Card>
+    </div>
 
       
            </>

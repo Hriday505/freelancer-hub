@@ -11,14 +11,12 @@ export default function LoginPage() {
         
         <>
         
-         <div>
-
+        
           <LoginForm>
             
 
           </LoginForm>
               
-         </div>
         
         </>
 

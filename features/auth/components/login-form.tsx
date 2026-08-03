@@ -8,6 +8,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,} from "@/components/ui/card"
+
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { FaGoogle } from "react-icons/fa";
@@ -86,12 +87,12 @@ export default function LoginForm() {
 
 
     <>        
-    <Card className="lg:w-full max-w-md  flex justify-center m-8 shadow-2xl   h-full  p-10  space-y-3 rounded-xl bg-white text-gray-800 ">
+    <div>
                  
       <CardHeader>
         <CardTitle>
-            <h2  className="text-center p-2 text-2xl font-semibold font-serif"> Login</h2>
-              <p  className="text-center  text-sm text-gray-600">Please Enter Your  details to Login</p>
+            <h2  className="text-left  p-2 text-[28px] font-semibold  text-[#17362d] "> Welcome back to JobPilot AI</h2>
+              <p  className="text-left  px-2  text-sm text-gray-600">Continue your smarter job search.</p>
             
             </CardTitle>
       
@@ -100,7 +101,7 @@ export default function LoginForm() {
       <form onSubmit={form.handleSubmit( handleLogin)}>
       <CardContent>
     
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 py-7 px-2" >
 
             
             <div className="grid gap-2">
@@ -124,7 +125,7 @@ export default function LoginForm() {
                 <Label htmlFor="password" className="text-gray-600">Password</Label>
                 <a
                   href="#"
-                  className="ml-auto inline-block text-sm underline-offset-4 hover:underline "
+                  className="ml-auto inline-block text-[#11b880]   text-sm underline-offset-4 hover:underline "
                 >
                   Forgot your password?
                 </a>
@@ -145,7 +146,7 @@ export default function LoginForm() {
             
             )}
 
-        <Button type="submit"  disabled={form.formState.isSubmitting} className="w-full h-10 text-lg">
+        <Button type="submit"  disabled={form.formState.isSubmitting} className="w-full  h-10 text-lg">
           { form.formState.isSubmitting ? "Logging" :  "Login"}
         </Button>
         <Button variant="outline" className="w-full flex gap-4  h-10 text-lg">
@@ -157,14 +158,14 @@ export default function LoginForm() {
                 <FaLinkedin className="size-6" ></FaLinkedin>
                 <span>  Login with LinkedIn</span>
         </Button>
-           < CardAction className="p-7 lg:text-md md:text:md text-[15px] ">
-             Have nor Registered Yet ? <Link href={""}>Register</Link> 
+           <CardAction className="p-7 mx-auto lg:text-md md:text:md text-[15px] ">
+            Don't have an account? ? <Link href={""}> <span className="text-[#11b880] ">Register</span></Link> 
         </ CardAction>
       </CardFooter>
       
       </CardContent>
     </form>
-    </Card>
+    </div>
 
       
            </>

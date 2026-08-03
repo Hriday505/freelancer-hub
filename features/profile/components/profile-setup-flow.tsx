@@ -102,7 +102,8 @@ export default function ProfileSetupFlow(){
     : null
 
   return (
-    <main className="min-h-[calc(100vh-10rem)]   ">
+    <main className="min-h-[calc(100vh-10rem)]">
+      
       <div className="relative  mx-auto  rounded-[2rem] border border-emerald-100 bg-[radial-gradient(circle_at_top,_rgba(190,242,223,0.75),_rgba(241,248,244,0.96)_42%,_white_72%)] p-4 shadow-[0_30px_80px_-45px_rgba(20,83,45,0.4)] sm:p-6 lg:p-8">
         <div className="pointer-events-none absolute inset-x-10 top-0 h-24 rounded-full bg-emerald-100/70 blur-3xl " />
 
